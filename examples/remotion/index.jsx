@@ -55,13 +55,14 @@ function Question() {
 
 function Pairs({compare}) {
   const f = useCurrentFrame();
+  const reverseAt = 52;
   const copy = compare ? 1 : ease(f/26);
-  const reverse = compare ? 1 : ease((f-52)/44);
+  const reverse = compare ? 1 : ease((f-reverseAt)/44);
   return <>
-    {!compare && <><Cue at={0}/><Cue at={52}/></>}
+    {!compare && <><Cue at={0}/><Cue at={reverseAt}/></>}
     <div style={{display:'flex', justifyContent:'center', gap:120, fontSize:51, margin:'24px 0 16px'}}>
       <span style={{color:yellow, width:166}}>{compare ? '↓ ＋' + step : '原式'}</span>
-      <span style={{color:mint, width:166, opacity:copy}}>{compare ? '↓ −' + step : f < 52 ? '副本' : '倒排'}</span>
+      <span style={{color:mint, width:166, opacity:copy}}>{compare ? '↓ −' + step : f < reverseAt ? '副本' : '倒排'}</span>
       {compare && <span style={{width:166}}>每對</span>}
     </div>
     {rows.map(({left, right}, i) => {
@@ -84,7 +85,7 @@ function Pairs({compare}) {
     })}
     <div style={{fontSize:48, marginTop:22}}>
       {compare ? '一邊加 ' + step + '，另一邊減 ' + step + '，和不變' :
-        f < 52 ? '同一條算式' : '次序反轉，總和不變'}
+        f < reverseAt ? '同一條算式' : '次序反轉，總和不變'}
     </div>
   </>;
 }
