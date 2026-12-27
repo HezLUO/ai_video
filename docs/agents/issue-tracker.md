@@ -41,8 +41,7 @@ For expired interactive authentication, start
 `gh auth login --hostname github.com --web`. Let the user complete device
 authorization in the browser. Keep credentials in the OS credential store.
 If storage fails, report the warning without printing secrets. If an environment
-token overrides the login, correct its source. In CI, check job permissions and
-the job token. Never extract Git credentials or log tokens.
+token overrides the login, correct its source. Never extract Git credentials or log tokens.
 
 After login, repeat the identity and repository reads. Before retrying a write,
 read the affected issue, comments, assignment or remote ref to see whether it
@@ -87,5 +86,4 @@ under `## Not yet specified` until they can be filed.
    limits in the closure comment, then read back the state and comment.
 
 Structural checks cannot judge the meaning of a decision or authorize a write.
-The repository workflow runs offline tests on pushes and pull requests. Its
-optional manual map input runs the same read-only audit.
+Run the live map audit locally with the read-only command above.

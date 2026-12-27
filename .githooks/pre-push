@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+# Only check a push of the checked-out commit.
+head=$(git rev-parse HEAD)
+while read -r local_ref local_oid remote_ref remote_oid; do
+  if [ "$local_oid" = "$head" ]; then
+    npm run check </dev/null
+    git ls-files -z -- ':(icase)exports/*.mp4' | xargs -0 sh -c '
+      if [ "$#" -gt 0 ]; then node scripts/video.mjs "$@"; fi
+    ' check-exports
+    exit 0
+  fi
+done
