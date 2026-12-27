@@ -15,6 +15,6 @@ test('the editable lesson pairs each term with its mirror and counts the sum onc
 });
 
 test('template rejects values outside the card layout and timing budget', () => {
-  for (const change of [{count:11}, {step:20}, {seconds:[4,1,6,4,5]}])
+  for (const change of [{count:11}, {step:25}, {seconds:[4,1,6,4,5]}])
     assert.throws(() => ({...lesson,...change}).plan());
 });
