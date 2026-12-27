@@ -1,8 +1,10 @@
 # Repository checks
 
 Use Node.js 22, npm and Google Chrome. Run `npm ci --ignore-scripts` from
-the repository root, then `npm run check`. This runs the offline tracker
-and media tests and renders both storyboard variants at 320 × 568 and
+the repository root and `npm --prefix examples/remotion ci --ignore-scripts`
+for the nested project. Run `npm run check` to test both lesson implementations,
+typecheck Remotion and run the offline tracker
+and media tests. The command renders both storyboard variants at 320 × 568 and
 390 × 844. No GitHub credentials are needed.
 
 ## Local automation
@@ -25,7 +27,19 @@ Use `node scripts/storyboard.mjs PATH` for a local revision of that trial.
 The check measures text bounds and the second column relative to the stage
 and recalculates the example sum independently. These assertions belong
 to this example. For new designs, test their actual mathematics and layout.
-Review transitions, legibility and teaching quality on a phone.
+Follow the [acceptance steps](#acceptance-and-evidence) for review.
+
+## Asset selection
+
+Before generating or mixing, check the requested source. For existing library
+music, look for the selected track in user-provided files or an authorized
+local library. If unavailable, ask for the file or authorized library access
+and continue independent editing. Use original music only when the user
+chooses it. Keep the original export and save each mix under a distinct name.
+
+Record the selected asset, creator, source, license evidence and intended use
+in the delivery notes. Flag missing rights information before publication.
+Keep private paths, licensed source files and unpublished mixes out of Git.
 
 ## Sample exports
 
@@ -34,9 +48,27 @@ each export. Multiple paths are supported. The local hook also checks tracked MP
 under `exports/`. Keep private assets and unpublished renders local.
 
 The check reads container metadata, duration, upright 1080 × 1920 dimensions,
-average 30 fps and audio track presence. Watch the full export with and
-without sound to verify playback, sound effects, sync, glyphs, interface
-clearance and reasoning. Track presence alone cannot establish audibility.
+average 30 fps and audio track presence. Track presence alone cannot establish audibility.
+
+## Acceptance and evidence
+
+When writing a ticket, specify any required human review. At delivery, name
+the final file and duration, and report production status and ticket status
+together. Separate the evidence into three parts.
+
+1. **Automated checks** — run the repository and export checks above. Recompute
+   the actual example independently when it differs from the tested fixture.
+2. **Agent review** — inspect transitions, glyphs, alignment and reasoning,
+   play the final cut with and without sound, and check audible cues and sync.
+   Record which frames or intervals were inspected and any gaps.
+3. **Human review** — list phone/Reels overlay checks and a viewer's assessment
+   of silent reading pace and teaching quality when required by the ticket.
+   Record each as pending, verified with evidence, or explicitly waived for
+   this ticket. Desktop playback alone cannot establish these results.
+
+Close when all required items have evidence or a recorded user waiver for
+this ticket. Keep pending requirements visible in the first delivery report.
+Optional observations can accompany delivery without delaying closure.
 
 ## GitHub
 

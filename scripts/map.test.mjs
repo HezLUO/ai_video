@@ -69,3 +69,31 @@ test('claim checks native membership, assignment and dependencies', () => {
   child.blockers.push(data.map);
   assert.match(audit(data, 2).join(), /blocked by.*already assigned/);
 });
+
+test('spec claims keep readiness checks without Wayfinder labels', () => {
+  const data = fixture();
+  const child = data.children[0];
+  child.state = 'open';
+  child.labels = [];
+  data.map.labels = [{name: 'spec'}];
+  const errors = (number = 2) => audit(data, number, 'spec').join();
+  assert.equal(errors(), '');
+  assert.match(audit(data, 2).join(), /wayfinder:map.*ticket type/);
+  assert.throws(() => audit(data, undefined, 'spec'), /Invalid audit mode/);
+  assert.match(errors(3), /native child/);
+  child.blockers = [data.map];
+  child.assignees.push({login:'someone'});
+  assert.match(errors(), /blocked by.*already assigned/);
+  child.assignees = [];
+  child.state = 'closed';
+  data.map.state = 'closed';
+  assert.match(errors(), /Parent closed.*closed or already assigned/);
+});
+
+test('spec mode cannot bypass Wayfinder checks on a map or typed child', () => {
+  const data = fixture();
+  data.children[0].state = 'open';
+  assert.match(audit(data, 2, 'spec').join(), /Wayfinder/);
+  data.map.labels = [];
+  assert.match(audit(data, 2, 'spec').join(), /Wayfinder/);
+});

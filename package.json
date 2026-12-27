@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "test": "node --test scripts/*.test.mjs",
-    "check": "npm test && node scripts/storyboard.mjs",
+    "check": "npm test && npm --prefix examples/remotion run typecheck && node scripts/storyboard.mjs",
     "map": "node scripts/map.mjs",
     "video": "node scripts/video.mjs"
   },

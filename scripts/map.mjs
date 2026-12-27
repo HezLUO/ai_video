@@ -17,7 +17,9 @@ function acceptance(body) {
   return /^[ \t]*[-*+] +\[ \][ \t]+\S/m.test(part || '');
 }
 
-export function audit({ repo, map, children }, claim) {
+export function audit({ repo, map, children }, claim, mode = 'wayfinder') {
+  const spec = mode === 'spec';
+  if ((spec && !claim) || (!spec && mode !== 'wayfinder')) throw Error('Invalid audit mode');
   const base = 'https://github.com/' + repo + '/issues/';
   const errors = [];
   function identity(issue) {
@@ -26,8 +28,11 @@ export function audit({ repo, map, children }, claim) {
       throw Error('Issue identity or state mismatch');
   }
   identity(map);
-  if (!map.labels.some(l => l.name === 'wayfinder:map') || (claim && map.state !== 'open'))
-    errors.push('Expected wayfinder:map (open for claims)');
+  if (claim && map.state !== 'open') errors.push('Parent closed');
+  if (spec) {
+    if ([map, ...children].some(issue => issue.labels.some(l => l.name.startsWith('wayfinder:'))))
+      errors.push('Wayfinder labels require the Wayfinder claim check');
+  } else if (!map.labels.some(l => l.name === 'wayfinder:map')) errors.push('Expected wayfinder:map');
   const ids = new Set(children.map(c => c.number));
   if (ids.size !== children.length || !ids.size || ids.has(map.number) ||
       ids.size !== map.sub_issues_summary.total) errors.push('Incomplete or duplicate native children');
@@ -47,7 +52,7 @@ export function audit({ repo, map, children }, claim) {
     if (claim && child.number !== claim) continue;
     const fail = message => errors.push('#' + child.number + ' ' + message);
     const types = child.labels.map(l => l.name).filter(name => name.startsWith('wayfinder:'));
-    if (types.length !== 1 || !/^wayfinder:(task|research|prototype|grilling)$/.test(types[0]))
+    if (!spec && (types.length !== 1 || !/^wayfinder:(task|research|prototype|grilling)$/.test(types[0])))
       fail('missing or ambiguous ticket type');
     for (const blocker of child.blockers) {
       identity(blocker);
@@ -102,10 +107,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const [mode, parent, ticket, ...rest] = process.argv.slice(2);
     const valid = s => /^[1-9]\d*$/.test(s) && Number.isSafeInteger(Number(s));
     if (!valid(parent) || rest.length || !(mode === 'review' && ticket === undefined ||
-        mode === 'claimable' && valid(ticket))) throw Error('Usage: npm run map -- review MAP | claimable MAP CHILD');
+        ['claimable', 'spec-claimable'].includes(mode) && valid(ticket))) throw Error('Usage: npm run map -- review MAP | claimable MAP CHILD | spec-claimable SPEC CHILD');
     const claim = ticket && Number(ticket);
     const snapshot = load(Number(parent), claim);
-    const errors = audit(snapshot, claim);
+    const errors = audit(snapshot, claim, mode === 'spec-claimable' ? 'spec' : 'wayfinder');
     console.log(snapshot.map.html_url, snapshot.map.state);
     for (const child of snapshot.children) console.log('#' + child.number, child.state, child.title);
     const ticketInfo = snapshot.children.find(child => child.number === claim);

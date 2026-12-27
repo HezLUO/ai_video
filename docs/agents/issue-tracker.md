@@ -51,12 +51,20 @@ wants Git to use this account. Verify the remote commit after a push.
 
 ### Check a ticket
 
-Run `npm run map -- claimable MAP CHILD` before claiming an unassigned ticket.
-Use the numeric issue IDs. Check the type and actual blockers against the task.
+Read the parent and select the check by its purpose before claiming a ticket.
+
+- Implementation spec (e.g. #8) — run `npm run map -- spec-claimable SPEC CHILD`.
+- Wayfinder map — run `npm run map -- claimable MAP CHILD`. Verify the ticket type.
+
+Use numeric issue IDs. Both checks require an open parent, native membership,
+an open unassigned child and no open blockers. On failure resolve the reported
+problem before assigning. Keep Wayfinder labels and review rules on maps.
 For a resumed assignment verify the assignee and current dependencies directly.
 The command only reads GitHub. A successful check does not reserve a ticket.
 
-When resolving a ticket, link the saved resolution comment once under
+For video delivery, follow [acceptance and evidence](checks.md#acceptance-and-evidence).
+
+When resolving a Wayfinder ticket, link the saved resolution comment once under
 `## Decisions so far`. Older issue-only links work if there is exactly one
 nonempty comment. For a ticket removed from scope, close as not planned and
 link the issue with a reason under `## Out of scope`. Keep unresolved questions
