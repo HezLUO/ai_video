@@ -28,3 +28,64 @@ Use a parent issue labelled `wayfinder:map`.
 Track child tickets as sub-issues with type-specific labels.
 Respect blocking dependencies and claim tickets before work.
 Record answers and update the parent map upon resolution.
+
+### Recover GitHub access
+
+Run `gh auth status --hostname github.com`, then verify the expected account with
+`gh api user --jq .login` and the target with `gh repo view --json nameWithOwner`.
+For DNS errors, timeouts or service outages, restore connectivity and retry a read.
+For 403/404 with a valid session, check the repository, account, rate limit and
+required permission before requesting additional access.
+
+For expired interactive authentication, start
+`gh auth login --hostname github.com --web`. Let the user complete device
+authorization in the browser. Keep credentials in the OS credential store.
+If storage fails, report the warning without printing secrets. If an environment
+token overrides the login, correct its source. In CI, check job permissions and
+the job token. Never extract Git credentials or log tokens.
+
+After login, repeat the identity and repository reads. Before retrying a write,
+read the affected issue, comments, assignment or remote ref to see whether it
+already succeeded. For HTTPS pushes using the wrong credential helper, check
+the remote and use `gh auth setup-git --hostname github.com` only when the user
+wants Git to use this account. Verify the remote commit after a push.
+
+### Check a ticket
+
+Run `npm run map -- claimable MAP CHILD` before claiming an unassigned ticket.
+Use the numeric issue IDs. Check the type and actual blockers against the task.
+For a resumed assignment verify the assignee and current dependencies directly.
+The command only reads GitHub. A successful check does not reserve a ticket.
+
+When resolving a ticket, link the saved resolution comment once under
+`## Decisions so far`. Older issue-only links work if there is exactly one
+nonempty comment. For a ticket removed from scope, close as not planned and
+link the issue with a reason under `## Out of scope`. Keep unresolved questions
+under `## Not yet specified` until they can be filed.
+
+### Close a map
+
+1. Run `npm run map -- review MAP`. Confirm the intended open parent and save
+   the snapshot hash for this review. The command also audits closed maps.
+   Resolve reported gaps before proceeding. It checks native children, blockers,
+   ticket types, completion, acceptance boxes, decision links and remaining fog.
+2. Give an independent reviewer subagent the map URL and snapshot hash. Have it
+   read the live destination, notes, ticket bodies, resolution comments and
+   linked evidence. For each goal, return the agreed decision, evidence link,
+   what the proposed test can establish and any unresolved question. Compare
+   earlier requirements with later decisions. Identify optional references,
+   obsolete constraints and work explicitly deferred beyond the destination.
+   For example, changing numbers tests parameter reuse. A claim about reuse
+   across problem types needs separate evidence or an explicit scope decision.
+3. Keep the map open for any unresolved in-scope decision. File a native child
+   when the question is precise, otherwise record the remaining fog. Correct
+   stale instructions without erasing historical resolutions. Repeat review
+   for affected goals. If independent review is unavailable, report it as pending.
+4. Immediately before closing, rerun the command. Reconcile any changed hash
+   with the reviewer. Close only after every goal has evidence or a justified
+   scope boundary and the reviewed snapshot matches. Record the evidence and
+   limits in the closure comment, then read back the state and comment.
+
+Structural checks cannot judge the meaning of a decision or authorize a write.
+The repository workflow runs offline tests on pushes and pull requests. Its
+optional manual map input runs the same read-only audit.

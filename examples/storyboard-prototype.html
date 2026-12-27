@@ -1,0 +1,63 @@
+<!-- 一次性分鏡試作，?variant=A 或 B。比較完整題目與猜下一欄，音效只作文字提示。 -->
+<!doctype html><html lang="zh-HK"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>個位數是 7 ｜ 開場試映</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eae9e4;color:#182737;font:16px system-ui;display:grid;place-content:center;min-height:100dvh;padding:12px 0 84px}
+main{display:flex;align-items:center;gap:38px}article{container-type:inline-size;width:min(94vw,42vh,390px);aspect-ratio:9/16;background:#10233b;color:white;position:relative;overflow:hidden;border-radius:14px;box-shadow:0 12px 32px #15294425}
+header,footer{position:absolute;left:8%;right:12%;font:bold 3.6cqw system-ui;letter-spacing:.08em;color:#87e3cf}header{top:11%}footer{bottom:17%;display:flex;gap:1cqw}i{height:4px;flex:1;background:#38516b}i.on{background:#88f3d7}
+section:has(.grid){justify-content:flex-start;padding-top:8cqw}section:has(.grid)>:last-child{position:absolute;top:66%}section{position:absolute;inset:18% 12% 20% 7%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:650 6cqw/1.55 system-ui;gap:6cqw}
+b{color:#ffda6b}em{font-style:normal;color:#88f3d7}strong{font-size:11cqw;line-height:1.2}small{font-size:4.8cqw;font-weight:500}sub{font-size:.64em;line-height:0}div.math{font:600 6.3cqw/1.65 Georgia,serif;white-space:nowrap}
+.grid{position:absolute;top:31%;left:0;width:100%;display:grid;grid-template-columns:repeat(4,1fr);font:700 6.4cqw/1.65 system-ui;font-variant-numeric:tabular-nums}
+.grid span:nth-child(4n+2){background:#254463}.grid span:nth-child(n+5){border-bottom:2px solid #89a1ba;color:#88f3d7}.grid span:nth-child(n+9){border:none;color:#ffda6b}
+.guess{width:100%;display:flex;justify-content:space-around;font-size:8cqw}.guess div{width:46%;padding:4cqw 0;background:#213b58;border-radius:3cqw}
+aside{width:min(90vw,340px)}h1{font-size:25px;margin:8px 0}p{line-height:1.6}button{cursor:pointer;border:none;border-radius:22px;padding:10px 16px;background:white;font:bold 15px system-ui;color:inherit}#play{background:#175949;color:white}nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#152639;color:white;padding:6px;border-radius:32px;white-space:nowrap}nav button{background:#31465c}label{display:inline-block;width:155px;text-align:center}input{width:100%;accent-color:#175949}#cue{min-height:85px}#meta{font:600 14px monospace;color:#256559}
+@keyframes arrive{from{transform:translateY(-12px);opacity:0}}.new{animation:arrive .32s ease-out}
+@media(max-width:740px){main{flex-direction:column;gap:8px}article{width:min(94vw,35dvh)}h1,aside>small{display:none}#cue{min-height:0;margin:5px auto;font-size:14px}aside{text-align:center}}
+</style>
+<main><article><header>S1　／　等差數列求和</header><section></section><footer></footer></article>
+<aside><small style="font-size:14px">分鏡試作　／　靜音預覽</small><h1>個位數是 7</h1><div id="meta"></div>
+<input aria-label="時間" type="range" min="0" step=".1">
+<div><button id="prev">上一幕</button> <button id="play">播放</button> <button id="next">下一幕</button></div><p id="cue"></p></aside></main>
+<nav><button onclick="flip()">←</button><label></label><button onclick="flip()">→</button></nav>
+<script>
+const $=s=>document.querySelector(s), range=$('input'), play=$('#play')
+const q='由 1 到 1000<br>所有個位數是 <b>7</b> 的數<br>加起來是多少？', seq='7，17，27，…，997'
+const grid=(row='',sum='')=>'<div class="grid">'+('7 17 … 997 '+row+' '+sum).trim().split(/ +/).map(x=>'<span>'+x+'</span>').join('')+'</div>'
+const rev='997 987 … 7',a='a<sub>1</sub>',z='a<sub>n</sub>',s='S<sub>n</sub>',d='(n − 1)d'
+const math=x=>'<div class="math">'+x+'</div>'
+function VariantA(){return [[3.5,'先看題目','<div>由 1 到 1000<br>所有個位數是 <b>7</b> 的數</div><strong style="font-size:8cqw">加起來是多少？</strong>','題目置中，突出個位數。輕敲一下。'],[3.5,'抽出數列','<div>'+q+'</div><small class="new">'+seq+'</small>','問號換成數列，題目保留。短嗒聲。']]}
+function VariantB(){return [[3.5,'猜下一欄','<div>右邊也會是 <b>1004</b> 嗎？</div><div class="guess"><div>7<br>＋997<hr><b>1004</b></div><div>17<br>＋987<hr><b>？</b></div></div>','左右兩欄同時出現，右欄留空。輕敲一下。'],[3.5,'揭示題目','<div>'+q+'</div><small>'+seq+'</small>','先保留懸念，到倒序一幕才揭曉。短掠聲。']]}
+const common=[
+[4,'找間隔','<div>每次 <em>＋10</em></div><small>'+seq+'</small>'+math('(997 − 7) ÷ 10 = <b>99</b>')+'<small>首末之間有 99 個間隔</small>','從 7 指向 17，再移到 27。兩下輕嗒。'],
+[3,'連首項','<small>'+seq+'</small>99 個間隔，別漏了首項<strong>99 + 1 = <b>100</b></strong>共 100 項','亮起首項 7，落下 ＋1。一下短音。'],
+[3,'複製倒序','把同一列倒轉寫在下面'+grid(rev)+'<small>每排的和都是 S</small>','上排固定，下排倒序滑入對齊。短掠聲。'],
+[4,'比較相鄰兩欄','<div>上排 <b>＋10</b>　下排 <em>−10</em></div>'+grid(rev,'1004 1004 … 1004')+'<small>一加一減，和不變</small>','由左向右亮起第二欄，1004 落位。兩下輕嗒。'],
+[4,'兩排的和','<div>100 欄，每欄都是 <b>1004</b></div>'+grid(rev,'1004 1004 … 1004')+math('S + S = <em>2S</em><br>2S = 100 × 1004'),'兩排各標 S，再合成 2S。合併時一下短音。'],
+[3,'算回一排','只求一排，所以要除以 2'+math('S = 100 × 1004 ÷ 2')+'<strong><b>50 200</b></strong>','突出 ÷ 2，答案停留。短叮聲。'],
+[5,'換成符號','<small>首項 '+a+'，末項 '+z+'，公差 d</small>'+math('7 + 997 → <b>'+a+' + '+z+'</b><br>17 + 987 ↓<br>('+a+' <em>+ d</em>) + ('+z+' <em>− d</em>)')+'<small>＋d 和 −d 互相抵消<br>每欄仍是 '+a+' + '+z+'</small>','數字原位換成符號，逐一標亮抵消的兩項。兩下輕嗒。'],
+[5,'推導首末項式','共 n 欄，兩排各算一次'+math('2'+s+' = n('+a+' + '+z+')<br><b>'+s+' = ⁿ⁄₂ ('+a+' + '+z+')</b>')+'<small>項數是奇數或偶數都可以</small>','兩邊同除以 2。公式出現時輕敲。'],
+[5,'代入末項','從首項走 n − 1 步'+math('<em>'+z+' = '+a+' + '+d+'</em><br>'+a+' + '+z+'<br>= '+a+' + <em>'+a+' + '+d+'</em><br>= <b>2'+a+' + '+d+'</b>'),'末項換成通項，再合併兩個首項。短掠聲。'],
+[6,'截圖收尾','<div>已知首項和項數<br>還知道甚麼？</div><div><small><em>知道末項</em></small>'+math(s+' = ⁿ⁄₂ ('+a+' + '+z+')')+'</div><div><small><b>知道公差</b></small>'+math(s+' = ⁿ⁄₂ [2'+a+' + '+d+']')+'</div>','兩式同屏靜置，開頭一下輕叮。檢查下標、分數線、方括號及右側留白。']]
+let v=new URL(location).searchParams.get('variant')==='B'?'B':'A',t=0,k=-1,frames,timer,start
+function show(){
+let i=0,x=0
+while(i<frames.length-1&&t>=x+frames[i][0])x+=frames[i++][0]
+range.value=t
+let [len,title,html,note]=frames[i]
+$('#meta').textContent=v+' · '+t.toFixed(1)+' / '+range.max+' 秒 · '+(i+1)+'/'+frames.length
+if(k===i)return
+k=i
+$('section').innerHTML=html.replaceAll('ⁿ⁄₂','<span style="display:inline-grid;vertical-align:middle;font-size:.78em;line-height:1.1"><span style="border-bottom:1px solid">n</span>2</span>')
+$('footer').innerHTML=frames.map((_,j)=>'<i class="'+(j<=k?'on':'')+'"></i>').join('')
+$('#cue').textContent=title+'（'+x+'–'+(x+len)+' 秒）｜'+note
+}
+function pause(){clearInterval(timer);timer=null;play.textContent='播放'}
+function init(){pause();t=0;k=-1;frames=[...(v==='A'?VariantA():VariantB()),...common];range.max=frames.reduce((n,f)=>n+f[0],0);$('label').textContent=v==='A'?'A　完整題目':'B　猜下一欄';show()}
+function flip(){v=v==='A'?'B':'A';const url=new URL(location);url.searchParams.set('variant',v);location.replace(url)}
+onkeydown=e=>{if(e.target.matches('input,textarea,[contenteditable]'))return;if(['ArrowLeft','ArrowRight'].includes(e.key))flip()}
+range.oninput=()=>{pause();t=+range.value;show()}
+function jump(i){pause();t=frames.slice(0,Math.max(0,i)).reduce((n,f)=>n+f[0],0);show()}
+$('#prev').onclick=()=>jump(k-1);$('#next').onclick=()=>jump(k===frames.length-1?0:k+1)
+play.onclick=()=>{if(timer)return pause();if(t>=+range.max)t=0;start=performance.now()-1000*t;play.textContent='暫停';timer=setInterval(()=>{t=Math.min(+range.max,(performance.now()-start)/1000);show();if(t>=+range.max)pause()},50)}
+init()
+</script></html>

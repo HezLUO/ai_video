@@ -3,7 +3,14 @@
 ### Issue tracker
 
 Issues and specs live in GitHub Issues.
-See `docs/agents/issue-tracker.md`.
+For GitHub authentication failures, ticket claims and resolution, use the
+[tracker guide](docs/agents/issue-tracker.md). Before closing a Wayfinder map,
+run the [map check and independent subagent review](docs/agents/issue-tracker.md#close-a-map).
+
+### Verification
+
+For changes to checks, storyboards or video exports, follow the
+[repository checks](docs/agents/checks.md).
 
 ### Triage labels
 

@@ -1,0 +1,13 @@
+{
+  "name": "ai-video-checks",
+  "private": true,
+  "scripts": {
+    "test": "node --test scripts/*.test.mjs",
+    "check": "npm test && node scripts/storyboard.mjs",
+    "map": "node scripts/map.mjs",
+    "video": "node scripts/video.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
