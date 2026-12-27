@@ -1,0 +1,21 @@
+{
+  "name": "s1-reel",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource/noto-sans-hk": "6.0.0",
+    "@remotion/cli": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "scripts": {
+    "studio": "node sounds.mjs && remotion studio index.jsx",
+    "render": "node sounds.mjs && remotion render index.jsx",
+    "typecheck": "tsc --allowJs --checkJs --noEmit --skipLibCheck --target es2022 --module nodenext --jsx react-jsx index.jsx lesson.mjs sounds.mjs"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "typescript": "5.9.3"
+  }
+}
