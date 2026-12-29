@@ -37,6 +37,17 @@ try {
     }
     await page.close();
   }
+  if (!process.argv[2]) {
+    const page = await browser.newPage();
+    await page.goto(new URL('../examples/square-music.html', import.meta.url).href);
+    assert.equal(await page.locator('#seek').getAttribute('max'), '28');
+    for (const [seconds, text] of [[4, '直线'], [12.6, '两端对齐'], [20, '16 − 15 = 1'], [28, '数学崩了']]) {
+      await page.evaluate(t => go(t, false), seconds);
+      assert.ok((await page.locator('#stage').textContent()).includes(text), 'Wrong picture at ' + seconds);
+    }
+    assert.equal(await page.locator('#stamp').textContent(), '0.0 / 28 s');
+    console.log('Square B scene changes and loop passed');
+  }
 } finally {
   await browser.close();
 }

@@ -5,6 +5,7 @@
     "test": "node --test scripts/*.test.mjs",
     "check": "npm test && npm --prefix examples/remotion run typecheck && node scripts/storyboard.mjs",
     "map": "node scripts/map.mjs",
+    "square:sync": "node scripts/square.mjs",
     "video": "node scripts/video.mjs"
   },
   "devDependencies": {

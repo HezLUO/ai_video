@@ -60,6 +60,12 @@ Use numeric issue IDs. Both checks require an open parent, native membership,
 an open unassigned child and no open blockers. On failure resolve the reported
 problem before assigning. Keep Wayfinder labels and review rules on maps.
 For a resumed assignment verify the assignee and current dependencies directly.
+On resuming shared work and immediately before export, reread the live
+parent decisions and the linked resolutions affecting the cut, language or
+assets. Compare them with the working files. Reconcile changes before using
+earlier timings or mixes. Record the decision link and selected cut in the
+handoff. For #14 follow the [shared picture check](checks.md#shared-picture).
+
 The command only reads GitHub. A successful check does not reserve a ticket.
 
 For video delivery, follow [acceptance and evidence](checks.md#acceptance-and-evidence).

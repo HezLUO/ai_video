@@ -9,6 +9,9 @@ run the [map check and independent subagent review](docs/agents/issue-tracker.md
 
 ### Verification
 
+When resuming voiceover, music or shared picture work and before exporting,
+[refresh the parent decisions](docs/agents/issue-tracker.md#check-a-ticket).
+For #14 use the [shared picture check](docs/agents/checks.md#shared-picture).
 For changes to checks, storyboards or video exports, follow the
 [repository checks](docs/agents/checks.md).
 

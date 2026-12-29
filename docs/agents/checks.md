@@ -34,12 +34,32 @@ Follow the [acceptance steps](#acceptance-and-evidence) for review.
 Before generating or mixing, check the requested source. For existing library
 music, look for the selected track in user-provided files or an authorized
 local library. If unavailable, ask for the file or authorized library access
-and continue independent editing. Use original music only when the user
-chooses it. Keep the original export and save each mix under a distinct name.
+and continue independent editing. In the first reply identify the known
+license limits, what the agent can access, the shortest way to provide the
+file and what editing can proceed now. Distinguish unreadable locations from
+searched locations. Free use alone does not establish download access.
+Use original music only when the user chooses it. Keep the original export and save each mix under a distinct name.
 
 Record the selected asset, creator, source, license evidence and intended use
 in the delivery notes. Flag missing rights information before publication.
 Keep private paths, licensed source files and unpublished mixes out of Git.
+
+## Shared picture
+
+For #14, run `npm run square:sync` on resume and before export. It reads the
+live map via gh and checks the [#26 decision](https://github.com/HezLUO/ai_video/issues/26#issuecomment-8181828020).
+Read the printed decisions for later changes. If the map is unavailable,
+report the gap and keep timing-dependent exports pending.
+
+Use [the music comparison](../../examples/square-music.html) with local
+audio files. Append `?lang=en` for English. The original 35-second demos
+remain historical references. [The cut](../../examples/square-cut.js)
+supplies version, seconds and cue points to playback and export checks.
+Run `npm run video -- --square path/to/mix.mp4` for each local mix.
+Files in `exports/square/` select this check automatically, including in the
+pre-push hook. Container, video and audio durations must match the cut
+within a frame. Inspect the picture at each cue separately. Duration alone
+cannot establish shot order or language.
 
 ## Sample exports
 
