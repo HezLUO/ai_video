@@ -1,0 +1,121 @@
+<!doctype html><!-- Throwaway storyboard. Silent prototype: ?variant=A replay / B direct / C staged proof &lang=en -->
+<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>一格之差 · 靜音試稿</title>
+<style>
+body{margin:0;background:#19191c;color:white;font:15px system-ui;text-align:center}
+svg{display:block;margin:auto;width:min(100vw, calc((100dvh - 154px)*.5625));background:#090909;font:bold 21px Arial,"PingFang SC",sans-serif}
+nav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(96vw,410px);background:#292930;padding:6px 0;border-radius:22px;box-shadow:0 5px 24px #0007}
+button{border:0;border-radius:20px;color:white;background:#444451;font:inherit;padding:6px 8px;margin:3px;cursor:pointer}
+#play{color:black;background:#ffe322}input{width:53%;vertical-align:middle;accent-color:#ffe322}
+</style>
+<svg viewBox="0 0 360 640" id="stage"></svg>
+<nav><button id="language"></button><button onclick="change(-1)">←</button><b id="mode"></b><button onclick="change(1)">→</button>
+<br><input type=range min=0 max=35 step=.01 id="seek"><span id="stamp"></span><br>
+<button id="play">播放</button><button onclick="go(0,true)">重播</button><button onclick="go(3,false)">第 3 秒</button><button onclick="go(cut[3],true)">對齊</button><button onclick="go(cut[5],true)">驗算</button></nav>
+<script>
+const shapes=['0,3 8,0 8,3','0,2 5,0 5,2','0,0 5,0 5,1 3,1 3,2 0,2','0,1 3,1 3,0 5,0 5,2 0,2']
+const positions=[[[0,2],[8,0],[8,2],[8,3]],[[5,0],[0,3],[5,3],[8,3]]]
+const red='#ff6969',blue='#51deff',yellow='#ffe322',white='#fff'
+const url=new URL(location.href)
+let v=Math.max(0,['A','B','C'].indexOf(url.searchParams.get('variant'))),time=0,running=false,last=0
+let english=url.searchParams.get('lang')==='en'
+const tr=(cn,en)=>english?en:cn
+const base=[0,4,9,14,19,23,27,31,33,35]
+const cuts=[base,[0,4,4,9,13,16,20,24,26,28],[0,4,9,15,20,24,30,34,37,39]]
+let cut=cuts[v]
+function sceneTime(seconds){
+ const i=cut.findLastIndex(x=>seconds>=x)
+ if(i===cut.length-1)return 35
+ return base[i]+(base[i+1]-base[i])*(seconds-cut[i])/(cut[i+1]-cut[i])
+}
+const txt=(y,s,c=white,size=22,x=180)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" style="font-size:${size}px">${s}</text>`
+const rect=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`
+const ease=x=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,x)))
+function puzzle(p,y,hole=false,proof=false,triangles=false){
+ let s=''
+ for(let i=0;i<(triangles?2:4);i++){
+  const [x,z]=positions[0][i].map((a,j)=>a+(positions[1][i][j]-a)*p)
+  const lift=[-2.4,2.8,-.45,.7][i]*Math.sin(Math.PI*p)
+  s+=`<polygon transform="translate(${x} ${z+lift})" points="${shapes[i]}" fill="${[red,blue,'#a58aff','#4fdb91'][i]}" stroke="#090909" stroke-width=".055"/>`
+ }
+ if(proof)s+=rect(p?5:8,p?3:2,p?8:5,p?2:3,yellow)
+ if(proof&&p)s+=`<rect x="10" y="3" width="1" height="1" stroke="#090909" stroke-width=".1" stroke-dasharray=".2 .1" fill="none"/>`
+ if(hole)s+=`<rect x="10" y="3" width="1" height="1" fill="#090909" stroke="${yellow}" stroke-width=".14"/>`
+ for(let i=1;i<13;i++)s+=rect(i,0,.025,5,'#09090944')
+ for(let i=1;i<5;i++)s+=rect(0,i,13,.025,'#09090944')
+ return `<g transform="translate(24 ${y}) scale(24)">${s}</g>`
+}
+const edge=(y,b,h=0)=>`<path d="M24 ${y+120} L${b?144:216} ${y+(b?72-h:48+h)} L336 ${y}" fill="none" stroke="${b?blue:red}" stroke-width="3"/>`
+const banner=rect(54,87,252,51,'#de2535') 
+function draw(seconds){
+ const t=sceneTime(seconds)
+ let s=''
+ const title=banner+txt(122,tr('数学崩了？！','IMPOSSIBLE?!'),white,29)
+ if(t<4||t>=31){
+  let p=t<4?ease(t/1.7):1-ease((t-33)/1.95)
+  let hole=t>=1.7&&t<33
+  s=title+puzzle(p,235,hole)
+  if(hole)s+='<path d="M230 427L274 337M251 346L274 337L278 362" stroke="#ffe322" stroke-width="7" fill="none"/>'+txt(476,t<4?tr('同样四块，怎么多了个洞？','Same pieces. A hole?'):tr('外框多一格，拼块没变','Same pieces. One extra cell.'),yellow,20)
+ }else if(t<9){
+  s=txt(95,tr('慢放 · 哪儿变了？','Slow replay · What changed?'))+puzzle(0,118)+puzzle(ease((t-4.5)/3),373,t>=7.5)
+ }else if(t<14){
+  s=txt(104,tr('这是一条直线吗？','One straight line?'))+puzzle(0,216,false,false,true)
+  s+=txt(172,'3 ÷ 8 = 0.375',red,20,101)+txt(172,'2 ÷ 5 = 0.4',blue,20,265)
+  s+=txt(406,tr('斜率 = 上升 ÷ 水平距离','Slope = rise ÷ run'),white,19)
+  s+=txt(360,'8',red,17,120)+txt(310,'3',red,18,230)+txt(285,'5',blue,18,280)+txt(247,'2',blue,17,348)
+  if(t>11)s+=txt(478,tr('蓝色更陡，交界处有折角','Unequal slopes. A bend!'),yellow)
+ }else if(t<23){
+  const k=ease((t-16)/2.5),h=50*ease((t-19)/1.5)
+  s=txt(86,t<16?tr('盯住两条斜边','Trace both edges'):t<19?tr('两端对齐','Match the endpoints'):tr('放大中间的缝','Magnify the gap'))
+  if(t<16)s+='<g opacity=".48">'+puzzle(0,144)+puzzle(1,375,true)+'</g>'
+  if(t>=18.5)s+=[ [24,370],[336,250] ].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="white"/>`).join('')
+  if(t>=19)s+=`<polygon points="24,370 144,${322-h} 336,250 216,${298+h}" fill="${yellow}"/>`
+  s+=edge(144+106*k,0,h)+edge(375-125*k,1,h)
+  s+=txt(123,tr('原来','Before'),red,18)+txt(530,tr('重拼后','After'),blue,18)
+  if(t>=19)s+=txt(196,tr('向外鼓','Bends out'),blue)+txt(438,tr('向里凹','Bends in'),red)+txt(473,tr('折角已夸张显示','Bends exaggerated'),white,16)
+ }else{
+  const staged=v===2
+  const first=!staged||seconds>=25.5,second=!staged||seconds>=27.5
+  s=txt(80,tr('两个三角形只是换了位置','The triangles just swapped.'),white,20)
+  s+=puzzle(0,108,false,first)+puzzle(1,317,!second,second)
+  if(first)s+=txt(263,'5 × 3 = 15',yellow)
+  if(second)s+=txt(470,'8 × 2 = 16',yellow)
+  if(t>=27)s+=txt(514,tr('外框多一格','Area gained')+'   16 − 15 = 1',white,20)
+ }
+ stage.innerHTML=s
+ seek.value=seconds;stamp.textContent=seconds.toFixed(1)+' / '+cut.at(-1)+' s'
+}
+
+function go(t,on){
+ time=t;running=on;last=performance.now();draw(t)
+ play.textContent=on?'暫停':'播放'
+}
+function select(t,on){
+ cut=cuts[v];seek.max=cut.at(-1)
+ mode.textContent=['A 慢放','B 直入','C 分步'][v]+' · '+seek.max+'s'
+ language.textContent=tr('简中 ⇄','EN ⇄')
+ url.searchParams.set('variant','ABC'[v])
+ url.searchParams.set('lang',tr('zh','en'))
+ try{history.replaceState(null,'',url)}catch{}
+ go(t,on)
+}
+function change(d){v=(v+d+3)%3;select(0,true)}
+language.onclick=()=>{english=!english;select(time,running)}
+play.onclick=()=>go(time,!running)
+seek.oninput=()=>go(+seek.value,false)
+stage.onclick=play.onclick
+onkeydown=e=>{
+ if(e.target.matches('input,textarea,[contenteditable]'))return
+ if(e.key==='ArrowRight')change(1)
+ if(e.key==='ArrowLeft')change(-1)
+}
+function tick(now){
+ if(running){
+  time+=Math.max(0,now-last)/1000;last=now
+  time%=cut.at(-1)
+  draw(time)
+ }
+ requestAnimationFrame(tick)
+}
+select(0,false);requestAnimationFrame(tick)
+</script>
