@@ -9,6 +9,10 @@ run the [map check and independent subagent review](docs/agents/issue-tracker.md
 
 ### Verification
 
+For #23, refresh the live #14 decisions on resume and before export.
+The 35-second prototype here is historical. Use the main checkout’s
+`docs/agents/checks.md` shared picture and asset selection steps for new mixes.
+
 For changes to checks, storyboards or video exports, follow the
 [repository checks](docs/agents/checks.md).
 
