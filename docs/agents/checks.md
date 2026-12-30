@@ -10,7 +10,8 @@ and media tests. The command renders both storyboard variants at 320 × 568 and
 ## Local automation
 
 Run `git config --local core.hooksPath .githooks` in a fresh clone to enable
-the local pre-push hook. Check for existing custom hooks first. When pushing
+the local hooks. Check for existing custom hooks first. Pre-commit uses Python 3
+to flag staged environment files and likely credentials in added lines. When pushing
 the checked-out commit, the hook runs `npm run check` and checks tracked MP4
 exports in the current working tree. Uncommitted changes can affect results.
 For other revisions, run checks in their checkout. No GitHub Actions setup

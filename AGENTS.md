@@ -1,3 +1,13 @@
+# Video production
+
+- First turn — identify the reference video or storyboard template and match
+  its framing, pacing and scene structure. Ask the owner immediately if unspecified.
+- External audio or media — follow [asset selection](docs/agents/checks.md#asset-selection).
+  If a browser download gate blocks access, ask the owner in the first reply
+  to place the file in `.orca/drops/`.
+- Multiple scenes or variants — show one scene preview and a summary of changes
+  from the reference. Render the batch after the owner confirms both.
+
 ## Agent skills
 
 ### Issue tracker

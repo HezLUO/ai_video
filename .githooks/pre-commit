@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Inspect staged paths and added text without printing credential values."""
+import os
+import re
+import subprocess
+import sys
+from pathlib import PurePosixPath
+
+diff = ["git", "diff", "--cached", "--no-renames", "--diff-filter=AMT"]
+paths = subprocess.check_output([*diff, "--name-only", "-z"]).split(b"\0")
+blocked = False
+for raw in filter(None, paths):
+    path = PurePosixPath(os.fsdecode(raw))
+    if path.name.startswith(".env"):
+        print(f"Keep environment files local: {path}", file=sys.stderr)
+        blocked = True
+
+credential_pattern = re.compile(
+    rb"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----"
+    rb"|\b(?:sk-[\w-]{16,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|"
+    rb"AIza[\w-]{30,}|(?:AKIA|ASIA)[A-Z0-9]{16}|xox[baprs]-[\w-]{10,})"
+    rb"|(?i:bearer\s+[\w.~+/-]{12,}|"
+    rb"\b\w*(?:api[_-]?key|secret|token|password|access[_-]?key)['\"]?\s*[:=]\s*"
+    rb"['\"]?(?!process\.env|os\.environ|os\.getenv)[\w.+/=-]{8,})"
+)
+patch = subprocess.check_output([
+    *diff, "--no-ext-diff", "--no-textconv", "--no-color", "--output-indicator-new=>", "-U0", "--"
+])
+for line in patch.splitlines():
+    if line.startswith(b"+++ "):
+        filename = os.fsdecode(line[4:])
+    elif line.startswith(b">") and credential_pattern.search(line[1:]):
+        print(f"Possible credential in {filename}. Use a local secret store.", file=sys.stderr)
+        blocked = True
+        break
+sys.exit(int(blocked))
